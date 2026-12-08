@@ -48,6 +48,12 @@ Built 8–12 Dec 2026 for the **Base Stocks Maxxing builder quest — Agentic St
 | AMDc | 79 | RESEARCH | No NAV published — price cross-checked only |
 | SNDKc | 77 | RESEARCH | Multiplier 8.0 (stock split) — flagged, see prospectus |
 
+## Demo
+
+- **Live app:** https://abditjikahuripan.github.io/stockscout-base/
+- **Demo video:** 52-second real screen recording with narration (`stockscout-base-demo.mp4`, in the project workspace) — NVDAc memo + AAPLc memo on the live app. Posted on X with the video (tag @buildonbase) as part of the submission; see `x-post-draft.md` in the workspace.
+- **Repository:** https://github.com/abditjikahuripan/stockscout-base
+
 ## Run it
 
 ```bash
