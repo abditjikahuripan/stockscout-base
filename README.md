@@ -69,7 +69,7 @@ Every memo response includes `trace` (each upstream call, its status, timing and
 
 ## Static mode (GitHub Pages)
 
-The same frontend runs without a server at https://abditjikahuripan.github.io/stockscout-base/. The Coinbase API sends no CORS headers, so the browser cannot call it directly — the static site therefore resolves tickers against `public/data/registry.json`, a **date-stamped snapshot** of the public registry (labelled as a snapshot in the UI), while prices, pools, supply and multiplier are still fetched **live in the browser** from GeckoTerminal, CoinGecko and Base RPC (all CORS-open). The Node server above is the canonical agent API and uses the live registry.
+The same frontend runs without a server at https://abditjikahuripan.github.io/stockscout-base/. The Coinbase API sends no CORS headers, so the browser cannot call it directly — the static site therefore resolves tickers against `docs/data/registry.json`, a **date-stamped snapshot** of the public registry (labelled as a snapshot in the UI), while prices, pools, supply and multiplier are still fetched **live in the browser** from GeckoTerminal, CoinGecko and Base RPC (all CORS-open). The Node server above is the canonical agent API and uses the live registry.
 
 To refresh the snapshot, re-fetch the public list:
 
@@ -84,7 +84,7 @@ Most tokenized-stock products are built to **trade** — brokers, DEX aggregator
 ## What was built 8–12 Dec 2026
 
 - 8 Dec: verified the data sources live (Coinbase Tokenized Stocks API — 236 tokens, paginated; GeckoTerminal Base pools; Base RPC `totalSupply()`/`uiMultiplier()` cross-check, matching the API to 15 decimals). Found CoinGecko on-chain endpoints key-gated in free mode; switched the on-chain market source to GeckoTerminal.
-- 8 Dec: built the agent API + scoring (shared `public/score.js`, used by server and static site alike) and the frontend (search, featured list, 236-token directory, memo with trace).
+- 8 Dec: built the agent API + scoring (shared `docs/score.js`, used by server and static site alike) and the frontend (search, featured list, 236-token directory, memo with trace).
 - 8 Dec: fixed a real bug found in testing — a missing market price scored as $0 instead of neutral (a `null → 0` coercion in the number helper); added a 429 retry for GeckoTerminal's free-tier limit.
 - 9–12 Dec: demo video, submission.
 

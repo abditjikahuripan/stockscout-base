@@ -20,7 +20,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const Score = require('./public/score.js');
+const Score = require('./docs/score.js');
 
 (function loadEnv() {
   const envPath = path.join(__dirname, '.env');
@@ -42,7 +42,7 @@ const BASE_RPCS = [...new Set([
 ])];
 
 const app = express();
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'docs')));
 app.use(express.json({ limit: '64kb' }));
 
 // ---------- cache + polite fetch ----------
