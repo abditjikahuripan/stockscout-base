@@ -247,7 +247,7 @@ app.get('/api/featured', async (req, res) => {
         priceUsd: gt ? gt.priceUsd : null, volume24hUsd: gt ? gt.volume24hUsd : null,
         liquidityUsd: gt ? gt.reserveUsd : null, fdvUsd: gt ? gt.fdvUsd : null,
       });
-      await sleep(1100);
+      await sleep(500);
     }
     trace.push({ step: 'Featured list', endpoint: 'GeckoTerminal token × 8', status: 'ok', ms: 0, detail: `${out.length} featured tokens` });
     res.json({ featured: out, generatedAt: new Date().toISOString(), trace });

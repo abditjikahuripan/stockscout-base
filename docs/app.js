@@ -290,7 +290,7 @@ async function loadFeatured() {
   try {
     let items;
     if (MODE === 'server') {
-      const body = await fetchJson('/api/featured');
+      const body = await fetchJson('/api/featured', { timeoutMs: 90000 });
       items = body.featured;
     } else {
       items = [];
@@ -314,7 +314,7 @@ async function loadDirectory() {
   try {
     let tokens;
     if (MODE === 'server') {
-      const body = await fetchJson('/api/stocks');
+      const body = await fetchJson('/api/stocks', { timeoutMs: 60000 });
       tokens = body.tokens;
       REGISTRY_NOTE = '';
     } else {
