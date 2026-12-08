@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockScout Base — Due-diligence agent for tokenized stocks on Base</title>
+<meta name="description" content="StockScout Base is an analysis-only due-diligence agent for Coinbase tokenized stocks on Base. Paste a ticker or contract address and get a sourced scoring memo: price vs reference value, multiplier, Base pool liquidity, supply — with every number labelled by its source.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◈</span>
+      <div>
+        <strong>StockScout Base</strong>
+        <span class="tagline">Due-diligence agent for tokenized stocks on Base</span>
+      </div>
+    </div>
+    <div class="mode" id="modeBadge" title="How this page gets its data">checking data mode…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Is this tokenized stock worth a deeper look?</h1>
+    <p class="lede">Paste a ticker (<code>NVDAc</code>, <code>AAPLc</code>, <code>TSLAc</code> — or just <code>NVDA</code>) or a Base
+    contract address. StockScout reads the Coinbase Tokenized Stocks API, live Base pools and the Base chain itself,
+    then writes you a <strong>sourced scoring memo</strong> — price vs reference value, multiplier, pool liquidity,
+    volume, supply. Every number shows where it came from. Nothing is invented.</p>
+    <p class="analysis-only">Analysis only. This app never trades, never holds keys, and never asks you to trade.
+    A tokenized stock is a certificate over shares — not the share itself — and confers no voting rights.</p>
+
+    <form id="scoutForm" class="scout-form" autocomplete="off">
+      <input id="scoutInput" type="text" placeholder="Ticker or Base address — e.g. NVDAc, TSLA, 0xb200…" aria-label="Ticker or Base contract address" spellcheck="false">
+      <button type="submit" id="scoutBtn">Scout it →</button>
+    </form>
+    <div id="scoutError" class="error" hidden></div>
+
+    <div class="chips" id="featuredChips" aria-label="Featured tokenized stocks"></div>
+  </section>
+
+  <section id="memoSection" class="memo" hidden>
+    <div class="memo-head">
+      <div class="memo-id">
+        <img id="memoIcon" alt="" hidden>
+        <div>
+          <h2 id="memoName">—</h2>
+          <div class="memo-sub" id="memoSub">—</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="score-ring" id="scoreRing"><span id="scoreNum">–</span></div>
+        <div class="score-verdict" id="scoreVerdict">–</div>
+        <div class="score-max">out of 100</div>
+      </div>
+    </div>
+
+    <p class="summary" id="memoSummary">—</p>
+
+    <div class="facts" id="memoFacts"></div>
+
+    <h3>Score breakdown <span class="hint">— our math, upstream numbers, each labelled</span></h3>
+    <div id="scoreParts"></div>
+
+    <h3>Risk flags</h3>
+    <ul id="riskFlags" class="flags"></ul>
+
+    <h3>Top pools on Base <span class="hint">— GeckoTerminal</span></h3>
+    <div class="table-wrap"><table id="poolTable">
+      <thead><tr><th>Pool</th><th>DEX</th><th>Price</th><th>Liquidity</th><th>24h volume</th><th>24h change</th><th>Pool age</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h3>How this memo was built <span class="hint">— every step, live</span></h3>
+    <ol id="traceList" class="trace"></ol>
+
+    <div class="links" id="memoLinks"></div>
+    <p class="fineprint">Sources: Coinbase Tokenized Stocks API · GeckoTerminal (Base) · CoinGecko simple/price ·
+    Base public RPC. Holder concentration is <strong>not measurable</strong> from free public sources on Base and is
+    scored neutral — see README. This is research, not financial advice.</p>
+  </section>
+
+  <section class="directory">
+    <h2>Token directory <span class="hint" id="dirCount"></span></h2>
+    <p class="lede small">Every Coinbase tokenized stock in the public registry. Search by ticker or company name.
+    Always check the <strong>full contract address</strong> — same-name tokens from other issuers exist.</p>
+    <input id="dirSearch" type="search" placeholder="Filter — e.g. NVDA, Apple, MSFT…" aria-label="Filter token directory">
+    <div class="table-wrap"><table id="dirTable">
+      <thead><tr><th>Ticker</th><th>Company</th><th>Supply</th><th>Multiplier</th><th>Reference value</th><th>First minted</th><th></th></tr></thead>
+      <tbody><tr><td colspan="7">Loading registry…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="about">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Registry.</strong> The Coinbase Tokenized Stocks API lists every token: contract address, symbol, supply, multiplier, Chainlink reference value (NAV), ISIN, prospectus.</li>
+      <li><strong>Live market.</strong> GeckoTerminal (Base) gives the live price, the deepest pools, their liquidity, 24h volume and price moves. CoinGecko simple/price cross-checks the price from a second source.</li>
+      <li><strong>On-chain proof.</strong> Base public RPC reads <code>totalSupply()</code> and <code>uiMultiplier()</code> straight from the chain and compares them with the API figures.</li>
+      <li><strong>Scoring.</strong> Our own 0–100 score: price vs reference value (25) · multiplier (10) · liquidity depth (20) · volume vs size (15) · price stability (10) · supply &amp; issuance (10) · holder concentration (10, neutral — not measurable free on Base).</li>
+    </ol>
+    <h2>What this is not</h2>
+    <ul>
+      <li>Not trading. There is no buy/sell button anywhere, and no feature that enables trading — for anyone, including US users.</li>
+      <li>Not the share. Each token is a certificate over shares held in custody, not the share itself. It gives no voting rights and no endorsement by the listed company.</li>
+      <li>Not advice. A high score means “worth a deeper read”, never “buy this”.</li>
+    </ul>
+    <p class="fineprint">Built 8–12 Dec 2026 for the Base Stocks Maxxing builder quest (Agentic Stock Finance track).
+    Free only — no paid APIs, no keys. <a href="https://github.com/abditjikahuripan/stockscout-base">Source on GitHub</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">StockScout Base · analysis-only research agent · data: Coinbase Tokenized Stocks API, GeckoTerminal, CoinGecko, Base RPC · not financial advice</div>
+</footer>
+
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
