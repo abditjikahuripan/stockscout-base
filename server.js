@@ -409,7 +409,7 @@ app.get('/api/scout', async (req, res) => {
   }
 });
 
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'docs', 'index.html')));
 
 app.listen(PORT, () => {
   console.log(`StockScout Base running on http://localhost:${PORT} (free mode — no API keys)`);
