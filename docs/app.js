@@ -120,7 +120,10 @@ async function staticScout(input) {
     trace.push({ step: 'Live market data', endpoint: 'GET /networks/base/tokens/{address} (GeckoTerminal)', status: 'error', ms: 0, detail: e.message });
   }
   if (gt && gt.topPools.length) {
-    for (const p of gt.topPools.slice(0, 3)) {
+    // Static mode: only the top 2 pools. GeckoTerminal's free tier is
+    // ~30 calls/min and a 429 comes back without CORS headers, so the
+    // browser cannot even see the status to retry — stay well under it.
+    for (const p of gt.topPools.slice(0, 2)) {
       try {
         const t0 = Date.now();
         const body = await fetchJson(`${GT}/networks/base/pools/${p}`);
@@ -294,15 +297,27 @@ async function loadFeatured() {
       const body = await fetchJson('/api/featured', { timeoutMs: 90000 });
       items = body.featured;
     } else {
-      items = [];
+      // Static mode: resolve featured prices one by one, ~900ms apart, and
+      // render each chip as it arrives (progressive, and gentle on the
+      // GeckoTerminal free tier: ~30 calls/min, 429s are invisible to the
+      // browser because they carry no CORS headers).
+      box.innerHTML = '';
       for (const sym of FEATURED) {
         const rec = REGISTRY.tokens.find((t) => t.symbol === sym);
         if (!rec) continue;
-        let gt = null;
-        try { const b = await fetchJson(`${GT}/networks/base/tokens/${rec.contractAddress}`); gt = normGtToken(b.data); } catch { /* keep null */ }
-        items.push({ symbol: rec.symbol, name: rec.name, navPrice: rec.navPrice ?? null, priceUsd: gt ? gt.priceUsd : null, liquidityUsd: gt ? gt.reserveUsd : null });
-        await sleep(120);
+        const chip = document.createElement('button');
+        chip.className = 'chip'; chip.dataset.scout = sym;
+        chip.innerHTML = `<b>${esc(sym)}</b> ${esc(rec.name.split(',')[0])} <span>…</span>`;
+        chip.addEventListener('click', () => doScout(sym));
+        box.appendChild(chip);
+        try {
+          const b = await fetchJson(`${GT}/networks/base/tokens/${rec.contractAddress}`);
+          const gt = normGtToken(b.data);
+          chip.querySelector('span').textContent = gt.priceUsd != null ? '$' + Number(gt.priceUsd).toFixed(2) : '—';
+        } catch { chip.querySelector('span').textContent = '—'; }
+        await sleep(900);
       }
+      return;
     }
     box.innerHTML = items.map((f) => `<button class="chip" data-scout="${esc(f.symbol)}"><b>${esc(f.symbol)}</b> ${esc(f.name.split(',')[0])} <span>${f.priceUsd != null ? '$' + Number(f.priceUsd).toFixed(2) : '—'}</span></button>`).join('');
     box.querySelectorAll('[data-scout]').forEach((b) => b.addEventListener('click', () => doScout(b.dataset.scout)));
