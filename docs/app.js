@@ -214,6 +214,7 @@ function renderMemo(m) {
   $('memoName').textContent = `${m.name} (${m.symbol})`;
   $('memoSub').textContent = m.target.contractAddress;
   const icon = $('memoIcon');
+  icon.onerror = () => { icon.hidden = true; };
   if (m.registry.iconUrl) { icon.src = m.registry.iconUrl; icon.hidden = false; icon.alt = m.symbol + ' icon'; }
   else icon.hidden = true;
 
